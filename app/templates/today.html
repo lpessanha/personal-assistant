@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Today — Personal Planner{% endblock %}
+
+{% block content %}
+<section class="mb-6">
+  <div class="flex items-baseline justify-between">
+    <div>
+      <p class="text-xs uppercase tracking-wider text-slate-400">Today's Timeline</p>
+      <h1 class="text-2xl font-bold text-white mt-0.5">
+        {{ today_date.strftime('%A, %b %d') }}
+      </h1>
+    </div>
+    <div class="text-right text-xs text-slate-400">
+      <span class="text-emerald-400 font-semibold">{{ done_count }}</span> done /
+      <span class="text-slate-200 font-semibold">{{ total_count }}</span> total
+    </div>
+  </div>
+</section>
+
+<section class="space-y-3" id="timeline">
+  {% if blocks %}
+    {% for block in blocks %}
+      {% set category = categories.get(block.category_id) %}
+      {% include "partials/block_card.html" %}
+    {% endfor %}
+  {% else %}
+    <div class="rounded-xl border border-dashed border-slate-800 p-8 text-center text-slate-400">
+      <p class="text-base font-medium text-slate-300">No fixed blocks scheduled for today.</p>
+      <p class="text-sm mt-1">Weekday Home-Office blocks appear Monday through Friday.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
