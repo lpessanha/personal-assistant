@@ -11,6 +11,7 @@ from sqlmodel import Session, select
 from app.config import settings
 from app.database import get_session
 from app.models import Category, FixedBlock, ScheduledBlock, Task
+from app.scheduler_engine import auto_schedule_day
 from app.seed import ensure_fixed_blocks_for_date
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -38,8 +39,9 @@ def health() -> dict[str, str]:
 def today_view(
     request: Request,
     session: Annotated[Session, Depends(get_session)],
+    overflow: int = 0,
 ) -> HTMLResponse:
-    """Render the Today fixed-block timeline."""
+    """Render the Today timeline."""
     target_date = today_in_tz()
     blocks = ensure_fixed_blocks_for_date(session, target_date)
     categories = {c.id: c for c in session.exec(select(Category)).all() if c.id is not None}
@@ -57,8 +59,28 @@ def today_view(
             "done_count": done_count,
             "remaining_count": remaining_count,
             "total_count": len(blocks),
+            "overflow_count": overflow,
         },
     )
+
+
+@router.post("/schedule/auto", response_model=None)
+def trigger_auto_schedule(
+    session: Annotated[Session, Depends(get_session)],
+    schedule_date: Annotated[str, Form()] = "",
+) -> RedirectResponse:
+    """Auto-schedule pending tasks into free windows for the target date."""
+    if schedule_date.strip():
+        try:
+            target_date = date.fromisoformat(schedule_date)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="Invalid schedule_date") from exc
+    else:
+        target_date = today_in_tz()
+
+    result = auto_schedule_day(session, target_date)
+    overflow = len(result.overflow_tasks)
+    return RedirectResponse(url=f"/?overflow={overflow}", status_code=303)
 
 
 @router.post("/blocks/{block_id}/status", response_model=None)
