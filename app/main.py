@@ -10,6 +10,7 @@ from sqlmodel import Session
 from app.config import settings
 from app.database import engine, init_db
 from app.notifier import check_and_notify_upcoming_blocks, send_morning_briefing
+from app.routers.calendar import router as calendar_router
 from app.routers.web import router as web_router
 from app.seed import seed_defaults
 
@@ -47,3 +48,4 @@ app = FastAPI(
 
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 app.include_router(web_router)
+app.include_router(calendar_router)

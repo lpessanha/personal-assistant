@@ -21,8 +21,8 @@
 - [x] `GET /setup` returns HTTP `200`, and `POST /setup/test-notification` returns HTTP `200` on `ntfy` success or HTTP `502` on upstream failure | Proof: `pytest tests/test_slice3_notifier.py::test_setup_and_test_notification_endpoint`
 
 ## Slice 4 — Calendar Subscription Feed
-- [ ] `GET /api/calendar.ics` with missing or invalid `token` query parameter returns HTTP `401` with `{"detail": "Invalid or missing token"}` | Proof: `pytest tests/test_slice4_calendar.py::test_calendar_feed_requires_valid_token`
-- [ ] `GET /api/calendar.ics?token=<API_TOKEN>` returns HTTP `200` with `Content-Type: text/calendar; charset=utf-8`, containing `VEVENT`s for `scheduled` and `done` blocks (yesterday through `+14` days, excluding `skipped` blocks), each with a `VALARM` at `-NOTIFY_MINUTES_BEFORE` minutes | Proof: `pytest tests/test_slice4_calendar.py::test_calendar_feed_events_and_valarm`
+- [x] `GET /api/calendar.ics` with missing or invalid `token` query parameter returns HTTP `401` with `{"detail": "Invalid or missing token"}` | Proof: `pytest tests/test_slice4_calendar.py::test_calendar_feed_requires_valid_token`
+- [x] `GET /api/calendar.ics?token=<API_TOKEN>` returns HTTP `200` with `Content-Type: text/calendar; charset=utf-8`, containing `VEVENT`s for `scheduled` and `done` blocks (yesterday through `+14` days, excluding `skipped` blocks), each with a `VALARM` at `-NOTIFY_MINUTES_BEFORE` minutes | Proof: `pytest tests/test_slice4_calendar.py::test_calendar_feed_events_and_valarm`
 
 ## Slice 5 — Siri Shortcuts API & Persistent Local Service
 - [ ] Any `/api/siri/*` request without a valid `Authorization: Bearer <API_TOKEN>` header returns HTTP `401` with `{"detail": "Invalid or missing bearer token"}` | Proof: `pytest tests/test_slice5_siri.py::test_siri_endpoints_require_bearer_token`
