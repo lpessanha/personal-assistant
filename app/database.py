@@ -1,8 +1,13 @@
 from collections.abc import Generator
+from pathlib import Path
 
-from sqlmodel import Session, SQLModel, create_engine
+from alembic import command
+from alembic.config import Config
+from sqlmodel import Session, create_engine
 
 from app.config import settings
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
 def get_engine(database_url: str | None = None):
@@ -16,8 +21,14 @@ engine = get_engine()
 
 
 def init_db(target_engine=None) -> None:
-    """Create all database tables if they do not exist."""
-    SQLModel.metadata.create_all(target_engine or engine)
+    """Apply Alembic migrations to head on the target database."""
+    eng = target_engine or engine
+    alembic_cfg = Config(str(ROOT_DIR / "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", str(ROOT_DIR / "alembic"))
+    alembic_cfg.set_main_option("sqlalchemy.url", str(eng.url))
+    with eng.begin() as connection:
+        alembic_cfg.attributes["connection"] = connection
+        command.upgrade(alembic_cfg, "head")
 
 
 def get_session() -> Generator[Session]:
