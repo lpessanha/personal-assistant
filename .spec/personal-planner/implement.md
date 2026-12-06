@@ -25,8 +25,8 @@
 - [x] `GET /api/calendar.ics?token=<API_TOKEN>` returns HTTP `200` with `Content-Type: text/calendar; charset=utf-8`, containing `VEVENT`s for `scheduled` and `done` blocks (yesterday through `+14` days, excluding `skipped` blocks), each with a `VALARM` at `-NOTIFY_MINUTES_BEFORE` minutes | Proof: `pytest tests/test_slice4_calendar.py::test_calendar_feed_events_and_valarm`
 
 ## Slice 5 — Siri Shortcuts API & Persistent Local Service
-- [ ] Any `/api/siri/*` request without a valid `Authorization: Bearer <API_TOKEN>` header returns HTTP `401` with `{"detail": "Invalid or missing bearer token"}` | Proof: `pytest tests/test_slice5_siri.py::test_siri_endpoints_require_bearer_token`
-- [ ] `GET /api/siri/today` returns HTTP `200` with `date`, `blocks`, and `spoken_summary` | Proof: `pytest tests/test_slice5_siri.py::test_siri_today`
-- [ ] `GET /api/siri/next` returns HTTP `200` with `block` (or `null`) and `spoken_summary` | Proof: `pytest tests/test_slice5_siri.py::test_siri_next`
-- [ ] `POST /api/siri/tasks` creates a `pending` task and returns HTTP `201` with `task` and `spoken_summary`, or HTTP `400` on validation error | Proof: `pytest tests/test_slice5_siri.py::test_siri_create_task`
-- [ ] `POST /api/siri/complete-current` marks the active `scheduled` block as `done` and returns HTTP `200` with `block` and `spoken_summary`, or HTTP `404` with `{"detail": "No active block", "spoken_summary": ...}` when none exists | Proof: `pytest tests/test_slice5_siri.py::test_siri_complete_current`
+- [x] Any `/api/siri/*` request without a valid `Authorization: Bearer <API_TOKEN>` header returns HTTP `401` with `{"detail": "Invalid or missing bearer token"}` | Proof: `pytest tests/test_slice5_siri.py::test_siri_endpoints_require_bearer_token`
+- [x] `GET /api/siri/today` returns HTTP `200` with `date`, `blocks`, and `spoken_summary` | Proof: `pytest tests/test_slice5_siri.py::test_siri_today`
+- [x] `GET /api/siri/next` returns HTTP `200` with `block` (or `null`) and `spoken_summary` | Proof: `pytest tests/test_slice5_siri.py::test_siri_next`
+- [x] `POST /api/siri/tasks` creates a `pending` task and returns HTTP `201` with `task` and `spoken_summary`, or HTTP `400` on validation error | Proof: `pytest tests/test_slice5_siri.py::test_siri_create_task`
+- [x] `POST /api/siri/complete-current` marks the active `scheduled` block as `done` and returns HTTP `200` with `block` and `spoken_summary`, or HTTP `404` with `{"detail": "No active block", "spoken_summary": ...}` when none exists | Proof: `pytest tests/test_slice5_siri.py::test_siri_complete_current`

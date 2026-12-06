@@ -49,10 +49,8 @@ def test_calendar_feed_requires_valid_token(isolated_db) -> None:
     assert bad_resp.json() == {"detail": "Invalid or missing token"}
 
 
-def test_calendar_feed_events_and_valarm(
-    isolated_db, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Valid token returns 200 text/calendar with scheduled & done VEVENTs and VALARM, excluding skipped."""
+def test_calendar_feed_events_and_valarm(isolated_db, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Valid token returns 200 text/calendar with scheduled/done VEVENTs and VALARM."""
     target_day = date(2026, 12, 5)  # Saturday (no weekday fixed blocks)
     monkeypatch.setattr(calendar_router, "today_in_tz", lambda: target_day)
 

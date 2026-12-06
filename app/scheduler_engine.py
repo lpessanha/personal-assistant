@@ -48,7 +48,7 @@ def _compute_free_windows(
     day_end: datetime,
     occupied: list[tuple[datetime, datetime]],
 ) -> list[tuple[datetime, datetime]]:
-    """Compute available [start, end] windows respecting a 5-minute buffer around occupied blocks."""
+    """Compute available [start, end] windows respecting a 5m buffer around occupied blocks."""
     if cursor_start >= day_end:
         return []
 

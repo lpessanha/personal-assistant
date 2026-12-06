@@ -1,10 +1,10 @@
 from collections.abc import Generator
 from pathlib import Path
 
-from alembic import command
-from alembic.config import Config
 from sqlmodel import Session, create_engine
 
+from alembic import command
+from alembic.config import Config
 from app.config import settings
 
 ROOT_DIR = Path(__file__).resolve().parent.parent

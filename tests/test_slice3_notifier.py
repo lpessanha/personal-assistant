@@ -39,7 +39,7 @@ def isolated_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 def test_pre_block_notification_and_idempotency(
     isolated_db, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Notifies once for scheduled blocks within NOTIFY_MINUTES_BEFORE and skips done/skipped/notified."""
+    """Notifies once for scheduled blocks within NOTIFY_MINUTES_BEFORE."""
     calls: list[dict] = []
 
     def fake_post(url, content, headers, timeout):
@@ -101,6 +101,7 @@ def test_notification_failure_leaves_notified_at_unset(
     isolated_db, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Non-2xx or timeout leaves notified_at as None and does not raise."""
+
     def fail_post(*args, **kwargs):
         raise httpx.TimeoutException("timed out after 5s")
 
@@ -131,9 +132,7 @@ def test_notification_failure_leaves_notified_at_unset(
         assert refreshed.notified_at is None
 
 
-def test_morning_briefing_once_per_day(
-    isolated_db, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_morning_briefing_once_per_day(isolated_db, monkeypatch: pytest.MonkeyPatch) -> None:
     """Morning briefing sends at most once per day at/after 08:00 with block count and times."""
     sent_messages: list[str] = []
 
@@ -159,10 +158,8 @@ def test_morning_briefing_once_per_day(
         assert len(sent_messages) == 1
 
 
-def test_setup_and_test_notification_endpoint(
-    isolated_db, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """GET /setup returns 200; POST /setup/test-notification returns 200 on success or 502 on failure."""
+def test_setup_and_test_notification_endpoint(isolated_db, monkeypatch: pytest.MonkeyPatch) -> None:
+    """GET /setup returns 200; POST /setup/test-notification returns 200 or 502."""
     client = TestClient(main_module.app)
     assert client.get("/setup").status_code == 200
 

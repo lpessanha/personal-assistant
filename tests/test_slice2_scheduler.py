@@ -88,7 +88,9 @@ def test_fixed_block_create_and_validation(isolated_db) -> None:
     assert ok_resp.status_code == 303
 
     with Session(isolated_db) as session:
-        created = session.exec(select(FixedBlock).where(FixedBlock.title == "Saturday Practice")).first()
+        created = session.exec(
+            select(FixedBlock).where(FixedBlock.title == "Saturday Practice")
+        ).first()
         assert created is not None
         assert created.is_active is True
         assert created.start_time == time(10, 0)
@@ -96,7 +98,7 @@ def test_fixed_block_create_and_validation(isolated_db) -> None:
 
 
 def test_fixed_block_toggle_preserves_history(isolated_db) -> None:
-    """POST /fixed/{id}/toggle deactivates block, stops future materialization, preserves done/skipped."""
+    """POST /fixed/{id}/toggle deactivates block and preserves historical done/skipped."""
     client = TestClient(main_module.app)
 
     missing_resp = client.post("/fixed/99999/toggle", follow_redirects=False)
@@ -227,7 +229,7 @@ def test_task_delete(isolated_db) -> None:
 def test_auto_schedule_preserves_done_and_fixed_with_buffer(
     isolated_db, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """POST /schedule/auto preserves fixed/done/skipped blocks and packs from rounded now with 5m buffer."""
+    """POST /schedule/auto preserves fixed/done/skipped blocks with 5m buffer from rounded now."""
     target_day = date(2026, 12, 1)  # Tuesday (09-12, 12-13, 13-17 fixed)
     # 16:47 -> rounds up to 16:50; afternoon fixed block ends at 17:00 -> next free is 17:05
     fake_now = datetime(2026, 12, 1, 16, 47)
@@ -239,10 +241,18 @@ def test_auto_schedule_preserves_done_and_fixed_with_buffer(
         assert cat is not None and cat.id is not None
 
         # Pre-existing done flexible block earlier in the day & skipped block at 18:00
-        done_task = Task(title="Done Warmup", category_id=cat.id, duration_minutes=30, status="scheduled")
-        skipped_task = Task(title="Skipped Etude", category_id=cat.id, duration_minutes=30, status="scheduled")
-        unstarted_task = Task(title="Old Unstarted", category_id=cat.id, duration_minutes=30, status="scheduled")
-        new_task = Task(title="Evening Practice", category_id=cat.id, duration_minutes=45, priority=3)
+        done_task = Task(
+            title="Done Warmup", category_id=cat.id, duration_minutes=30, status="scheduled"
+        )
+        skipped_task = Task(
+            title="Skipped Etude", category_id=cat.id, duration_minutes=30, status="scheduled"
+        )
+        unstarted_task = Task(
+            title="Old Unstarted", category_id=cat.id, duration_minutes=30, status="scheduled"
+        )
+        new_task = Task(
+            title="Evening Practice", category_id=cat.id, duration_minutes=45, priority=3
+        )
         session.add_all([done_task, skipped_task, unstarted_task, new_task])
         session.commit()
         for t in (done_task, skipped_task, unstarted_task):

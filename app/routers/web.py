@@ -214,7 +214,7 @@ def list_tasks(
 ) -> HTMLResponse:
     """Render Flexible Tasks inbox."""
     tasks = session.exec(
-        select(Task).order_by(Task.status, Task.priority.desc())  # type: ignore[arg-type, attr-defined]
+        select(Task).order_by(Task.status, Task.priority.desc())  # type: ignore[attr-defined]
     ).all()
     categories = {c.id: c for c in session.exec(select(Category)).all() if c.id is not None}
     return templates.TemplateResponse(
@@ -277,7 +277,9 @@ def delete_task(
     task = session.get(Task, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
-    linked_blocks = session.exec(select(ScheduledBlock).where(ScheduledBlock.task_id == task_id)).all()
+    linked_blocks = session.exec(
+        select(ScheduledBlock).where(ScheduledBlock.task_id == task_id)
+    ).all()
     for blk in linked_blocks:
         blk.task_id = None
         session.add(blk)
