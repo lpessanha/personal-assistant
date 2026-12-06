@@ -11,6 +11,7 @@ from sqlmodel import Session, select
 from app.config import settings
 from app.database import get_session
 from app.models import Category, FixedBlock, ScheduledBlock, Task
+from app.notifier import send_ntfy_notification
 from app.scheduler_engine import auto_schedule_day
 from app.seed import ensure_fixed_blocks_for_date
 
@@ -283,3 +284,32 @@ def delete_task(
     session.delete(task)
     session.commit()
     return RedirectResponse(url="/tasks", status_code=303)
+
+
+@router.get("/setup", response_class=HTMLResponse)
+def setup_view(request: Request) -> HTMLResponse:
+    """Render iPhone 15 integration setup page."""
+    base_url = str(request.base_url).rstrip("/")
+    ics_url = f"{base_url}/api/calendar.ics?token={settings.api_token}"
+    return templates.TemplateResponse(
+        request=request,
+        name="setup.html",
+        context={
+            "ntfy_url": settings.ntfy_url,
+            "ntfy_topic": settings.ntfy_topic,
+            "ics_url": ics_url,
+        },
+    )
+
+
+@router.post("/setup/test-notification", response_class=JSONResponse)
+def send_test_notification() -> dict[str, str]:
+    """Send a test push notification via ntfy."""
+    ok = send_ntfy_notification(
+        title="Planner Test Notification",
+        message="Your iPhone 15 notifications are working!",
+        tags="white_check_mark",
+    )
+    if not ok:
+        raise HTTPException(status_code=502, detail="Failed to send notification to ntfy")
+    return {"status": "sent"}

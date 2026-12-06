@@ -15,10 +15,10 @@
 - [x] Tasks whose `duration_minutes` exceed remaining free windows remain `pending` and are reported as unscheduled overflow without overlapping existing blocks | Proof: `pytest tests/test_slice2_scheduler.py::test_auto_schedule_overflow_remains_pending`
 
 ## Slice 3 — Push Notifications & Morning Briefing
-- [ ] Pre-block notification check sends one `ntfy` POST for `scheduled` blocks starting within `NOTIFY_MINUTES_BEFORE` (`10` min) with `notified_at IS NULL`, records `notified_at` on success, and skips already-notified or `done`/`skipped` blocks | Proof: `pytest tests/test_slice3_notifier.py::test_pre_block_notification_and_idempotency`
-- [ ] When `ntfy` returns a non-`2xx` status or times out after `5` seconds, `notified_at` remains `None` and the scheduler continues without crashing | Proof: `pytest tests/test_slice3_notifier.py::test_notification_failure_leaves_notified_at_unset`
-- [ ] Morning briefing sends at most one summary notification per calendar date at `MORNING_BRIEFING_TIME` (`08:00` in `TIMEZONE`) listing today's scheduled block count and times | Proof: `pytest tests/test_slice3_notifier.py::test_morning_briefing_once_per_day`
-- [ ] `GET /setup` returns HTTP `200`, and `POST /setup/test-notification` returns HTTP `200` on `ntfy` success or HTTP `502` on upstream failure | Proof: `pytest tests/test_slice3_notifier.py::test_setup_and_test_notification_endpoint`
+- [x] Pre-block notification check sends one `ntfy` POST for `scheduled` blocks starting within `NOTIFY_MINUTES_BEFORE` (`10` min) with `notified_at IS NULL`, records `notified_at` on success, and skips already-notified or `done`/`skipped` blocks | Proof: `pytest tests/test_slice3_notifier.py::test_pre_block_notification_and_idempotency`
+- [x] When `ntfy` returns a non-`2xx` status or times out after `5` seconds, `notified_at` remains `None` and the scheduler continues without crashing | Proof: `pytest tests/test_slice3_notifier.py::test_notification_failure_leaves_notified_at_unset`
+- [x] Morning briefing sends at most one summary notification per calendar date at `MORNING_BRIEFING_TIME` (`08:00` in `TIMEZONE`) listing today's scheduled block count and times | Proof: `pytest tests/test_slice3_notifier.py::test_morning_briefing_once_per_day`
+- [x] `GET /setup` returns HTTP `200`, and `POST /setup/test-notification` returns HTTP `200` on `ntfy` success or HTTP `502` on upstream failure | Proof: `pytest tests/test_slice3_notifier.py::test_setup_and_test_notification_endpoint`
 
 ## Slice 4 — Calendar Subscription Feed
 - [ ] `GET /api/calendar.ics` with missing or invalid `token` query parameter returns HTTP `401` with `{"detail": "Invalid or missing token"}` | Proof: `pytest tests/test_slice4_calendar.py::test_calendar_feed_requires_valid_token`
